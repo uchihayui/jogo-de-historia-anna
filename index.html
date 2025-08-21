@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudando com o Prof. Gato Pançudo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap');
+        :root {
+            --primary-color: #ff80ab;
+            --secondary-color: #8e2aa;
+            --light-purple: #ce93d8;
+            --dark-purple: #ba68c8;
+            --background-color: #fce4ec;
+            --text-color: #4a4a4a;
+            --white: #ffffff;
+            --correct: #4caf50;
+            --incorrect: #f44336;
+        }
+        body {
+            font-family: 'Comfortaa', cursive;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .container {
+            background-color: var(--white);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 { color: var(--primary-color); }
+        h2 { color: var(--secondary-color); margin-top: 10px; }
+        button {
+            font-family: 'Comfortaa', cursive;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+            border: 2px solid transparent;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button:hover {
+            background-color: #f48fb1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+        button:disabled {
+            background-color: #e0e0e0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .options-container button {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            background-color: var(--light-purple);
+        }
+        .options-container button:hover:not(:disabled) {
+            background-color: var(--dark-purple);
+        }
+        #feedback {
+            margin-top: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+        #explanation {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #f3e5f5;
+            border-radius: 10px;
+            color: #6a1b9a;
+            font-size: 0.95em;
+            text-align: left;
+        }
+        .correct { color: var(--correct); }
+        .incorrect { color: var(--incorrect); }
+        .hidden { display: none; }
+        .cat-image {
+            max-width: 120px;
+            height: auto;
+            margin-top: 10px;
+            border-radius: 15px;
+        }
+        #menu-screen {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .game-option {
+            background-color: #fafafa;
+            border: 2px solid var(--light-purple);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .game-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        .game-option h3 {
+            margin: 10px 0 10px 0;
+            color: var(--secondary-color);
+        }
+        .game-score {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .back-button {
+            background-color: #bdbdbd;
+        }
+        .icon {
+            width: 40px;
+            height: 40px;
+        }
+        .score-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-size: 1.2em;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Tela de Menu Principal -->
+        <div id="main-menu">
+            <h1>Estudando História com o Prof. Gato Pançudo</h1>
+            <p>Escolha um modo de jogo para começar a estudar!</p>
+            <div id="menu-screen"></div>
+        </div>
+
+        <!-- Tela do Jogo -->
+        <div id="game-screen" class="hidden">
+            <h2 id="question"></h2>
+            <div id="activity-area"></div>
+            <div id="feedback"></div>
+            <div id="explanation" class="hidden"></div>
+            <button id="next-button" class="hidden">Próxima</button>
+            <button id="back-to-menu" class="back-button">Voltar ao Menu</button>
+            <div class="score-display">Pontos: <span id="score">0</span> <svg class="icon" style="width: 24px; height: 24px;" viewBox="0 0 24 24"><path fill="currentColor" d="M12,2C17.5,2 22,6.5 22,12C22,17.5 17.5,22 12,22C6.5,22 2,17.5 2,12C2,6.5 6.5,2 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z"/></svg></div>
+        </div>
+
+        <!-- Tela Final de um modo de jogo -->
+        <div id="end-screen" class="hidden">
+            <h1>Parabéns!</h1>
+            <p>Você completou este modo de jogo!</p>
+            <h2>Sua pontuação: <span id="final-score"></span></h2>
+            <br>
+            <button id="end-back-to-menu" class="back-button">Voltar ao Menu</button>
+        </div>
+    </div>
+
+    <script>
+        const allActivities = [
+            // === Múltipla Escolha (10) ===
+            { type: 'multipleChoice', question: "Quem foram os primeiros habitantes do Brasil?", options: ["Os portugueses", "Os povos indígenas", "Os africanos"], answer: "Os povos indígenas", explanation: "Os povos indígenas, ou originários, já viviam aqui muito antes da chegada dos europeus." },
+            { type: 'multipleChoice', question: "O que é um 'marco histórico'?", options: ["Qualquer prédio antigo", "Um lugar importante para a memória da cidade", "Apenas um nome de rua"], answer: "Um lugar importante para a memória da cidade", explanation: "Marcos históricos nos ajudam a lembrar da história e das pessoas que construíram o lugar onde vivemos." },
+            { type: 'multipleChoice', question: "Qual destes grupos NÃO é considerado um povo originário do Brasil?", options: ["Tupi", "Guarani", "Portugueses"], answer: "Portugueses", explanation: "Tupi e Guarani são exemplos de povos indígenas que já estavam no Brasil. Os portugueses foram os colonizadores que chegaram depois." },
+            { type: 'multipleChoice', question: "Qual foi um dos principais motivos para a formação de cidades no Brasil?", options: ["A construção de parques", "Fenômenos migratórios e grandes empresas", "A chegada de animais"], answer: "Fenômenos migratórios e grandes empresas", explanation: "Muitas cidades cresceram porque as pessoas se mudaram para perto de grandes empresas em busca de trabalho." },
+            { type: 'multipleChoice', question: "A cultura africana teve grande influência no Brasil, principalmente na:", options: ["Comida, música e religião", "Construção de prédios", "Cor dos carros"], answer: "Comida, música e religião", explanation: "A capoeira, o samba, o acarajé e muitas outras coisas ricas da nossa cultura vieram dos povos africanos." },
+            { type: 'multipleChoice', question: "Por que é importante preservar o patrimônio histórico?", options: ["Para deixar a cidade mais bonita", "Para que as futuras gerações conheçam a história", "Apenas para turistas verem"], answer: "Para que as futuras gerações conheçam a história", explanation: "Preservar o patrimônio é como guardar um tesouro que conta a história de um povo para quem ainda vai nascer." },
+            { type: 'multipleChoice', question: "O que significa 'desmatamento'?", options: ["Plantar muitas árvores", "A retirada da vegetação de um lugar", "Construir uma cidade"], answer: "A retirada da vegetação de um lugar", explanation: "O desmatamento acontece quando florestas são derrubadas, muitas vezes para dar lugar a plantações ou cidades." },
+            { type: 'multipleChoice', question: "Qual o significado dos nomes de ruas e monumentos?", options: ["São escolhidos por sorteio", "Homenageiam pessoas e eventos importantes", "Não têm significado"], answer: "Homenageiam pessoas e eventos importantes", explanation: "Os nomes são escolhidos para que a gente se lembre de pessoas, datas ou fatos importantes da nossa história." },
+            { type: 'multipleChoice', question: "O que os portugueses fizeram ao chegar no Brasil?", options: ["Apenas fizeram amizade", "Começaram o processo de colonização e exploração", "Distribuíram presentes"], answer: "Começaram o processo de colonização e exploração", explanation: "A chegada dos portugueses marcou o início da colonização, um período de exploração das riquezas da terra." },
+            { type: 'multipleChoice', question: "Qual a diferença entre vida rural e vida urbana?", options: ["Não existe diferença", "Rural é no campo, urbana é na cidade", "Rural é na praia, urbana é na montanha"], answer: "Rural é no campo, urbana é na cidade", explanation: "A vida rural está ligada ao campo e à natureza, enquanto a vida urbana acontece nas cidades, com mais prédios e movimento." },
+
+            // === Verdadeiro ou Falso (10) ===
+            { type: 'trueOrFalse', question: "Uma igreja antiga é um patrimônio cultural IMATERIAL.", answer: false, explanation: "Falso! Uma igreja é um patrimônio MATERIAL, pois podemos ver e tocar. Imaterial são as danças e tradições." },
+            { type: 'trueOrFalse', question: "O movimento de pessoas do campo para a cidade se chama êxodo rural.", answer: true, explanation: "Verdadeiro! Esse movimento também é chamado de migração e acontece quando as pessoas buscam melhores oportunidades nas cidades." },
+            { type: 'trueOrFalse', question: "Apenas coisas muito antigas podem ser consideradas patrimônio cultural.", answer: false, explanation: "Falso! Coisas mais recentes também podem ser patrimônio se forem muito importantes para a cultura de um povo." },
+            { type: 'trueOrFalse', question: "Os indígenas e os portugueses sempre viveram em paz e harmonia.", answer: false, explanation: "Falso! Infelizmente, o contato entre eles teve muitos conflitos, pois os colonizadores queriam tomar as terras e riquezas dos povos originários." },
+            { type: 'trueOrFalse', question: "O samba é um exemplo de patrimônio cultural material.", answer: false, explanation: "Falso! O samba é um patrimônio IMATERIAL. Não podemos 'pegar' o samba, mas podemos ouvi-lo e dançá-lo." },
+            { type: 'trueOrFalse', question: "O Brasil sempre foi um país com muitas cidades grandes.", answer: false, explanation: "Falso! Antigamente, a maior parte da população vivia no campo. As cidades cresceram com o tempo." },
+            { type: 'trueOrFalse', question: "Preservar um patrimônio é responsabilidade apenas do governo.", answer: false, explanation: "Falso! A preservação é uma responsabilidade de todos nós, cidadãos, que devemos cuidar da nossa história." },
+            { type: 'trueOrFalse', question: "O nome de uma rua nunca pode ser mudado.", answer: false, explanation: "Falso! Às vezes, os nomes das ruas são mudados para homenagear outras pessoas ou corrigir homenagens a pessoas que fizeram mal no passado." },
+            { type: 'trueOrFalse', question: "Os migrantes são pessoas que se mudam de uma região para outra dentro do mesmo país.", answer: true, explanation: "Verdadeiro! Migrantes são pessoas que se mudam, e eles ajudam a formar a cultura das cidades para onde vão." },
+            { type: 'trueOrFalse', question: "A colonização do Brasil foi um processo rápido e fácil.", answer: false, explanation: "Falso! A colonização foi um processo longo, complexo e muitas vezes violento, que mudou completamente a história do território." },
+
+            // === Complete a Frase (10) ===
+            { type: 'fillInTheBlank', question: "No início, os portugueses exploraram muito o ____, uma árvore valiosa.", options: ["Eucalipto", "Pau-brasil", "Pinheiro"], answer: "Pau-brasil", explanation: "O pau-brasil tem uma madeira vermelha que era usada para tingir tecidos na Europa e por isso valia muito dinheiro." },
+            { type: 'fillInTheBlank', question: "Nomes de ruas e monumentos são ____ de memória na cidade.", options: ["Enfeites", "Registros", "Problemas"], answer: "Registros", explanation: "Eles servem como registros para que não esqueçamos de pessoas e eventos importantes da nossa história." },
+            { type: 'fillInTheBlank', question: "Uma receita de bolo de fubá da vovó é um patrimônio ____.", options: ["Material", "Imaterial", "Político"], answer: "Imaterial", explanation: "É imaterial porque o importante é o saber fazer, a tradição que passa de geração em geração, e não o bolo em si." },
+            { type: 'fillInTheBlank', question: "A mistura de diferentes povos, como indígenas, europeus e africanos, forma a ____ brasileira.", options: ["Cultura", "Comida", "Cidade"], answer: "Cultura", explanation: "Nossa cultura é muito rica e diversa justamente por causa da mistura de costumes e tradições de vários povos." },
+            { type: 'fillInTheBlank', question: "O processo de ocupar e explorar um território é chamado de ____.", options: ["Passeio", "Colonização", "Festa"], answer: "Colonização", explanation: "Colonização é quando um povo de um lugar ocupa e passa a controlar outro território e seu povo." },
+            { type: 'fillInTheBlank', question: "O contrário de vida urbana é a vida ____.", options: ["Rural", "Difícil", "Fácil"], answer: "Rural", explanation: "A vida rural acontece no campo, com atividades ligadas à agricultura e à pecuária." },
+            { type: 'fillInTheBlank', question: "Um museu guarda objetos que são fontes ____.", options: ["Novas", "Históricas", "Caras"], answer: "Históricas", explanation: "Os objetos de um museu são fontes históricas que nos ajudam a entender como as pessoas viviam no passado." },
+            { type: 'fillInTheBlank', question: "Os primeiros povos a habitar o Brasil são chamados de povos ____.", options: ["Originários", "Estrangeiros", "Novatos"], answer: "Originários", explanation: "Eles são chamados de originários porque são os habitantes originais da terra, estavam aqui primeiro." },
+            { type: 'fillInTheBlank', question: "A capoeira é uma mistura de dança e luta de origem ____.", options: ["Indígena", "Portuguesa", "Africana"], answer: "Africana", explanation: "A capoeira foi criada pelos africanos escravizados no Brasil como uma forma de resistência e expressão cultural." },
+            { type: 'fillInTheBlank', question: "Os ____ são pessoas que vêm de outros países para morar no Brasil.", options: ["Turistas", "Imigrantes", "Visitantes"], answer: "Imigrantes", explanation: "Imigrantes, como italianos e japoneses, também ajudaram a formar a cultura de muitas cidades brasileiras." },
+
+            // === Classifique o Item (10) ===
+            { type: 'categorize', item: "Samba", question: "O Samba é um patrimônio de que tipo?", categories: ["Material", "Imaterial"], answer: "Imaterial", explanation: "O Samba é imaterial porque é uma expressão cultural, uma música e dança. Não podemos 'tocar' no samba, mas podemos senti-lo." },
+            { type: 'categorize', item: "Estátua de um herói", question: "Uma estátua é um patrimônio de que tipo?", categories: ["Material", "Imaterial"], answer: "Material", explanation: "Uma estátua é material porque é um objeto físico, que podemos ver e tocar, e que conta uma parte da história." },
+            { type: 'categorize', item: "Festa Junina", question: "A Festa Junina é de que tipo?", categories: ["Material", "Imaterial"], answer: "Imaterial", explanation: "A Festa Junina é imaterial! O importante são as danças, comidas típicas e tradições, e não os objetos da festa." },
+            { type: 'categorize', item: "O Coliseu em Roma", question: "O Coliseu é um patrimônio de que tipo?", categories: ["Material", "Imaterial"], answer: "Material", explanation: "O Coliseu é uma construção, um monumento histórico que podemos visitar. Portanto, é um patrimônio material." },
+            { type: 'categorize', item: "Uma lenda, como a do Saci-Pererê", question: "Uma lenda é de que tipo?", categories: ["Material", "Imaterial"], answer: "Imaterial", explanation: "Lendas são histórias contadas de geração em geração. Elas fazem parte do nosso folclore e são um patrimônio imaterial." },
+            { type: 'categorize', item: "As pirâmides do Egito", question: "As pirâmides são de que tipo?", categories: ["Material", "Imaterial"], answer: "Material", explanation: "Assim como o Coliseu, as pirâmides são construções antigas e muito importantes, por isso são patrimônio material." },
+            { type: 'categorize', item: "O modo de fazer queijo em Minas Gerais", question: "O modo de fazer queijo é de que tipo?", categories: ["Material", "Imaterial"], answer: "Imaterial", explanation: "O queijo pronto é material, mas o 'modo de fazer', o conhecimento e a tradição, é um patrimônio imaterial." },
+            { type: 'categorize', item: "Uma pintura famosa, como a Monalisa", question: "Uma pintura famosa é de que tipo?", categories: ["Material", "Imaterial"], answer: "Material", explanation: "A pintura é um objeto físico, um quadro que podemos ver em um museu. Por isso, é um patrimônio material." },
+            { type: 'categorize', item: "A Roda de Capoeira", question: "A Roda de Capoeira é de que tipo?", categories: ["Material", "Imaterial"], answer: "Imaterial", explanation: "A Roda de Capoeira é uma celebração, um ritual que envolve música, luta e dança. É um patrimônio imaterial riquíssimo." },
+            { type: 'categorize', item: "O centro histórico de Ouro Preto", question: "O centro histórico de uma cidade é de que tipo?", categories: ["Material", "Imaterial"], answer: "Material", explanation: "O centro histórico é o conjunto de ruas, praças e construções antigas. Como podemos andar por ele, é um patrimônio material." }
+        ];
+
+        const gameTypes = {
+            multipleChoice: { title: "Múltipla Escolha", icon: `<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>` },
+            trueOrFalse: { title: "Verdadeiro ou Falso", icon: `<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>` },
+            fillInTheBlank: { title: "Complete a Frase", icon: `<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>` },
+            categorize: { title: "Classifique o Item", icon: `<svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>` }
+        };
+
+        let currentActivities = [];
+        let currentActivityIndex = 0;
+        let score = 0;
+        let scores = {};
+
+        const mainMenu = document.getElementById('main-menu');
+        const menuScreen = document.getElementById('menu-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const questionEl = document.getElementById('question');
+        const activityAreaEl = document.getElementById('activity-area');
+        const feedbackEl = document.getElementById('feedback');
+        const explanationEl = document.getElementById('explanation');
+        const nextButton = document.getElementById('next-button');
+        const scoreEl = document.getElementById('score');
+        const finalScoreEl = document.getElementById('final-score');
+        
+        document.getElementById('back-to-menu').addEventListener('click', showMenu);
+        document.getElementById('end-back-to-menu').addEventListener('click', showMenu);
+
+        function initializeScores() {
+            for (const type in gameTypes) {
+                scores[type] = 0;
+            }
+        }
+
+        function updateMenu() {
+            menuScreen.innerHTML = '';
+            for (const type in gameTypes) {
+                const total = allActivities.filter(a => a.type === type).length;
+                const gameOption = document.createElement('div');
+                gameOption.className = 'game-option';
+                gameOption.innerHTML = `
+                    ${gameTypes[type].icon}
+                    <h3>${gameTypes[type].title}</h3>
+                    <div class="game-score">Pontos: ${scores[type]} / ${total}</div>
+                `;
+                gameOption.onclick = () => startGame(type);
+                menuScreen.appendChild(gameOption);
+            }
+        }
+
+        function showMenu() {
+            mainMenu.classList.remove('hidden');
+            gameScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            updateMenu();
+        }
+
+        function startGame(type) {
+            currentActivities = shuffle(allActivities.filter(a => a.type === type));
+            currentActivityIndex = 0;
+            score = 0;
+            mainMenu.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            scoreEl.innerText = score;
+            showActivity();
+        }
+
+        function showActivity() {
+            feedbackEl.innerHTML = '';
+            explanationEl.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            
+            const activity = currentActivities[currentActivityIndex];
+            questionEl.innerText = activity.question;
+            activityAreaEl.innerHTML = '';
+
+            if (activity.type === 'multipleChoice' || activity.type === 'fillInTheBlank') {
+                renderOptions(activity, activity.options);
+            } else if (activity.type === 'categorize') {
+                renderOptions(activity, activity.categories);
+            } else if (activity.type === 'trueOrFalse') {
+                renderOptions(activity, ['Verdadeiro', 'Falso']);
+            }
+        }
+
+        function renderOptions(activity, options) {
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options-container';
+            const shuffledOptions = shuffle([...options]);
+            
+            shuffledOptions.forEach(optionText => {
+                const button = document.createElement('button');
+                button.innerText = optionText;
+                let answerValue = optionText;
+                if (activity.type === 'trueOrFalse') {
+                    answerValue = (optionText === 'Verdadeiro');
+                }
+                button.onclick = () => checkAnswer(answerValue === activity.answer, activity.explanation);
+                optionsContainer.appendChild(button);
+            });
+            activityAreaEl.appendChild(optionsContainer);
+        }
+
+        function checkAnswer(isCorrect, explanation) {
+            activityAreaEl.querySelectorAll('button').forEach(b => b.disabled = true);
+            explanationEl.innerHTML = `<strong>Explicação:</strong> ${explanation}`;
+            explanationEl.classList.remove('hidden');
+            nextButton.classList.remove('hidden');
+
+            if (isCorrect) {
+                score++;
+                feedbackEl.innerText = "Correto!";
+                feedbackEl.className = 'correct';
+                scoreEl.innerText = score;
+            } else {
+                feedbackEl.innerText = `Ops! Resposta errada.`;
+                feedbackEl.className = 'incorrect';
+            }
+        }
+
+        nextButton.addEventListener('click', () => {
+            currentActivityIndex++;
+            if (currentActivityIndex < currentActivities.length) {
+                showActivity();
+            } else {
+                showEndScreen();
+            }
+        });
+
+        function showEndScreen() {
+            const type = currentActivities[0].type;
+            scores[type] = score;
+            gameScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            finalScoreEl.innerText = `${score} / ${currentActivities.length}`;
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        initializeScores();
+        showMenu();
+    </script>
+</body>
+</html>
